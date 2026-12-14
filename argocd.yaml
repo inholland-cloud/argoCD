@@ -1,16 +1,43 @@
+# The Argo CD Applications of paas-group3. "paas-bootstrap" reads this repo and applies them.
+# - project must be paas-paas-group3 (the shared Argo CD refuses "default")
+# - metadata.namespace must be paas-group3-argocd
+# - source repos must be public
+
+# ---------- Test ----------
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: simple-slideshow-test
+  name: gigevate-recommendation-test
+  namespace: paas-group3-argocd
 spec:
+  project: paas-paas-group3
+  source:
+    repoURL: https://github.com/inholland-cloud/gigevate-recommendation-deploy.git
+    targetRevision: main
+    path: overlays/test
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: paas-group3-test
+  syncPolicy:
+    automated:
+      prune: true      # removed from Git -> removed from the cluster
+      selfHeal: true   # changed by hand -> put back to what Git says
+---
+# ---------- Showcase ----------
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gigevate-recommendation-showcase
+  namespace: paas-group3-argocd
+spec:
+  project: paas-paas-group3
+  source:
+    repoURL: https://github.com/inholland-cloud/gigevate-recommendation-deploy.git
+    targetRevision: main
+    path: overlays/showcase
   destination:
     server: https://kubernetes.default.svc
     namespace: paas-group3-showcase
-  project: default
-  source:
-    path: overlays/test/
-    repoURL: https://github.com/inholland-cloud/fotoshow-deploy.git
-    targetRevision: main
   syncPolicy:
     automated:
       prune: true
